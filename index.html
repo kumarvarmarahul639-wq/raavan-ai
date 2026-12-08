@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>RAAVAN AI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #080b14;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+header {
+  padding: 25px 10px;
+}
+
+h1 {
+  color: #ff4545;
+  font-size: 35px;
+  letter-spacing: 4px;
+}
+
+.subtitle {
+  color: #aaa;
+}
+
+.circle {
+  width: 170px;
+  height: 170px;
+  margin: 35px auto;
+  border: 3px solid #ff4545;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 65px;
+  box-shadow: 0 0 30px #ff3030;
+}
+
+.status {
+  color: #ff7777;
+  margin: 20px;
+  min-height: 25px;
+}
+
+.message {
+  background: #151c2c;
+  margin: 20px;
+  padding: 18px;
+  border-radius: 15px;
+  min-height: 55px;
+  color: #eee;
+}
+
+.buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 15px 30px;
+}
+
+button {
+  border: none;
+  padding: 16px;
+  border-radius: 30px;
+  font-size: 17px;
+  color: white;
+  background: #e73540;
+  cursor: pointer;
+}
+
+button:active {
+  opacity: 0.7;
+}
+
+.secondary {
+  background: #242d42;
+}
+
+footer {
+  color: #777;
+  padding: 30px;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>RAAVAN AI</h1>
+  <p class="subtitle">Your Personal Assistant</p>
+</header>
+
+<div class="circle">🤖</div>
+
+<h2>बोलिए Boss</h2>
+
+<div class="status" id="status">
+  RAAVAN तैयार है
+</div>
+
+<div class="message" id="message">
+  नमस्ते Boss! मैं रावण हूँ।
+  बताइए, मैं आपकी क्या मदद कर सकता हूँ?
+</div>
+
+<div class="buttons">
+
+  <button onclick="listen()">
+    🎤 Speak to RAAVAN
+  </button>
+
+  <button class="secondary" onclick="speakWelcome()">
+    🔊 Talk to RAAVAN
+  </button>
+
+  <button class="secondary" onclick="stopVoice()">
+    ⏹ Stop Voice
+  </button>
+
+</div>
+
+<footer>
+  RAAVAN AI | Version 1.0
+</footer>
+
+<script>
+
+const statusText = document.getElementById("status");
+const message = document.getElementById("message");
+
+function speak(text) {
+
+  if (!("speechSynthesis" in window)) {
+    statusText.innerText =
+      "इस Browser में Voice Output उपलब्ध नहीं है।";
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  let voice = new SpeechSynthesisUtterance(text);
+
+  voice.lang = "hi-IN";
+  voice.rate = 0.9;
+  voice.pitch = 1;
+
+  window.speechSynthesis.speak(voice);
+}
+
+function speakWelcome() {
+
+  const text =
+    "नमस्ते Boss! बोलिए, मैं आपकी क्या मदद कर सकता हूँ?";
+
+  message.innerText = text;
+  statusText.innerText = "RAAVAN बोल रहा है...";
+
+  speak(text);
+}
+
+function stopVoice() {
+
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+
+  statusText.innerText = "Voice बंद है।";
+}
+
+function listen() {
+
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+
+    statusText.innerText =
+      "Voice Recognition इस Browser में उपलब्ध नहीं है।";
+
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "hi-IN";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = function() {
+    statusText.innerText = "Boss, मैं सुन रहा हूँ...";
+  };
+
+  recognition.onresult = function(event) {
+
+    const result =
+      event.results[0][0].transcript;
+
+    message.innerText = "आपने कहा: " + result;
+
+    statusText.innerText =
+      "आपकी आवाज सुन ली गई।";
+
+    speak("Boss, आपने कहा " + result);
+  };
+
+  recognition.onerror = function(event) {
+
+    statusText.innerText =
+      "Microphone Error: " + event.error;
+  };
+
+  recognition.onend = function() {
+
+    if (statusText.innerText ===
+        "Boss, मैं सुन रहा हूँ...") {
+      statusText.innerText = "सुनना बंद हो गया।";
+    }
+  };
+
+  recognition.start();
+}
+
+</script>
+
+</body>
+</html>
